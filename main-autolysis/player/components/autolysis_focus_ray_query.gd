@@ -41,7 +41,10 @@ func query_target(camera: Camera3D, mouse_position: Vector2, target: AutolysisFo
 	var packing_target: Node3D = target.get_packing_target_for_target(first_body)
 	if packing_target != null:
 		return packing_target
-	var handle: AutolysisBlendHandle = target.get_handle_for_target(first_body)
+	var pneumatic_slot: AutolysisPneumaticTubeSlot = target.get_pneumatic_slot_for_target(first_body)
+	if pneumatic_slot != null:
+		return pneumatic_slot
+	var handle: AutolysisDeviceHandle = target.get_handle_for_target(first_body)
 	if handle != null:
 		return handle
 	var tank_place: AutolysisBlendTankPlace = target.get_tank_place_for_target(first_body)

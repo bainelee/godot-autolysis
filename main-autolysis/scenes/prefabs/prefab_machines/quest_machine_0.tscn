@@ -96,7 +96,7 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id="Animation_e7760"]
 resource_name = "button_print_quest_press"
-length = 0.16
+length = 0.08
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -104,7 +104,7 @@ tracks/0/path = NodePath("button_print_quest/button_print_quest_press:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.08, 0.16),
+"times": PackedFloat32Array(0, 0.04, 0.08),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
 "values": [Vector3(0, 0, 0.02000001), Vector3(0, 0, 0.001), Vector3(0, 0, 0.02)]
@@ -129,6 +129,14 @@ paper_anchor = NodePath("quest_paper_slot")
 horizontal_axis = NodePath("print_bar/print_bar_horizontal_axis")
 print_head = NodePath("print_bar/print_bar_horizontal_axis/print_bar_main")
 timing_root = NodePath("TimingRoot")
+first_descent_seconds = 0.1
+first_wait_seconds = 0.25
+first_left_seconds = 0.1
+print_line_seconds = 1.25
+return_left_seconds = 0.2
+next_line_seconds = 0.1
+center_seconds = 0.1
+reset_seconds = 0.5
 pending_indicator = NodePath("quest_machine_light_0/mesh_quest_machine_light_0")
 completed_indicator = NodePath("quest_machine_light_1/mesh_quest_machine_light_1")
 notice_player = NodePath("TimingRoot/NoticePlayer")
@@ -155,6 +163,7 @@ bus = &"SFX"
 
 [node name="PrintAudio" type="Node3D" parent="TimingRoot" node_paths=PackedStringArray("typing_player", "ding_player", "head_return_player", "axis_return_player")]
 script = ExtResource("13_print_audio")
+typing_silence_seconds = Vector2(0.125, 0.2)
 typing_player = NodePath("TypingPlayer")
 ding_player = NodePath("DingPlayer")
 head_return_player = NodePath("HeadReturnPlayer")

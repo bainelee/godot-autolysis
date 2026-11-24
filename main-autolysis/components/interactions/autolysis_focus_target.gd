@@ -28,21 +28,11 @@ var _quest_paper_serial: int = 0
 var _quest_board_configured: bool = false
 var _quest_board_slots: Array = []
 var _quest_board_targets: Dictionary = {}
+var _pneumatic_configured: bool = false
 
 
 func configure(root: PhysicsBody3D, camera: Camera3D, interaction: AutolysisInteractionComponent, slots: Array[AutolysisBlendSlot], handles: Array[AutolysisBlendHandle] = [], tank_place: AutolysisBlendTankPlace = null) -> bool:
-	device_root = root
-	reference_camera = camera
-	root_interaction = interaction
-	_registered_targets.clear()
-	_slots.clear()
-	_registered_handles.clear()
-	_tank_place = null
-	_has_tank_place = false
-	_clear_packing_registration()
-	_clear_telephone_registration()
-	_clear_quest_registration()
-	_clear_quest_board_registration()
+	_reset_registration(root, camera, interaction)
 	for slot: AutolysisBlendSlot in slots:
 		if not _blend_slot_registration_valid(slot, root):
 			return false
@@ -69,18 +59,7 @@ func configure(root: PhysicsBody3D, camera: Camera3D, interaction: AutolysisInte
 
 
 func configure_packing(root: PhysicsBody3D, camera: Camera3D, interaction: AutolysisInteractionComponent, tank_place: AutolysisPackingTankPlace, capsule_place: AutolysisPackingCapsulePlace, door: AutolysisPackingDoor, type_switches: Array[AutolysisPackingTypeSwitch], start_button: AutolysisPackingStartButton) -> bool:
-	device_root = root
-	reference_camera = camera
-	root_interaction = interaction
-	_registered_targets.clear()
-	_slots.clear()
-	_registered_handles.clear()
-	_tank_place = null
-	_has_tank_place = false
-	_clear_packing_registration()
-	_clear_telephone_registration()
-	_clear_quest_registration()
-	_clear_quest_board_registration()
+	_reset_registration(root, camera, interaction)
 	if not root is AutolysisPackingMachine or type_switches.size() != 3:
 		return false
 	var controls: Array[Node3D] = [tank_place, capsule_place, door, start_button]
@@ -100,18 +79,7 @@ func configure_packing(root: PhysicsBody3D, camera: Camera3D, interaction: Autol
 
 
 func configure_telephone(root: PhysicsBody3D, camera: Camera3D, interaction: AutolysisInteractionComponent, handset_body: PhysicsBody3D, handset_interaction: AutolysisInteractionComponent) -> bool:
-	device_root = root
-	reference_camera = camera
-	root_interaction = interaction
-	_registered_targets.clear()
-	_slots.clear()
-	_registered_handles.clear()
-	_tank_place = null
-	_has_tank_place = false
-	_clear_packing_registration()
-	_clear_telephone_registration()
-	_clear_quest_registration()
-	_clear_quest_board_registration()
+	_reset_registration(root, camera, interaction)
 	_telephone_handset_body = handset_body
 	_telephone_handset_interaction = handset_interaction
 	_telephone_configured = true
@@ -120,18 +88,7 @@ func configure_telephone(root: PhysicsBody3D, camera: Camera3D, interaction: Aut
 
 ## 空闲设备没有纸张仍可聚焦；按钮和动态纸张仅通过明确登记成为命中入口。
 func configure_quest(root: PhysicsBody3D, camera: Camera3D, interaction: AutolysisInteractionComponent, button: PhysicsBody3D) -> bool:
-	device_root = root
-	reference_camera = camera
-	root_interaction = interaction
-	_registered_targets.clear()
-	_slots.clear()
-	_registered_handles.clear()
-	_tank_place = null
-	_has_tank_place = false
-	_clear_packing_registration()
-	_clear_telephone_registration()
-	_clear_quest_registration()
-	_clear_quest_board_registration()
+	_reset_registration(root, camera, interaction)
 	_quest_button = button
 	_quest_configured = true
 	return is_valid_target()
@@ -139,18 +96,7 @@ func configure_quest(root: PhysicsBody3D, camera: Camera3D, interaction: Autolys
 
 ## 登记槽引用而非节点名称；单槽入口失效不撤销整个任务板聚焦。
 func configure_quest_board(root: PhysicsBody3D, camera: Camera3D, interaction: AutolysisInteractionComponent, slots: Array[AutolysisQuestBoardSlot]) -> bool:
-	device_root = root
-	reference_camera = camera
-	root_interaction = interaction
-	_registered_targets.clear()
-	_slots.clear()
-	_registered_handles.clear()
-	_tank_place = null
-	_has_tank_place = false
-	_clear_packing_registration()
-	_clear_telephone_registration()
-	_clear_quest_registration()
-	_clear_quest_board_registration()
+	_reset_registration(root, camera, interaction)
 	if not _node_is_live(root) or not root is AutolysisQuestBoard or slots.is_empty():
 		return false
 	_quest_board_slots.assign(slots)
@@ -162,6 +108,15 @@ func configure_quest_board(root: PhysicsBody3D, camera: Camera3D, interaction: A
 			return false
 		_quest_board_targets[slot] = slot
 	_quest_board_configured = true
+	return is_valid_target()
+
+
+func configure_pneumatic_tube(root: AutolysisPneumaticTube, camera: Camera3D, interaction: AutolysisInteractionComponent, handle: AutolysisDeviceHandle) -> bool:
+	# 气动管的两个槽位由设备持有登记，描述器登记本次拉杆。
+	_reset_registration(root, camera, interaction)
+	_pneumatic_configured = true
+	if _node_is_live(handle) and handle.device_root == root and handle.focus_target == self and root.is_ancestor_of(handle):
+		_registered_handles[handle] = handle
 	return is_valid_target()
 
 
@@ -209,6 +164,8 @@ func is_valid_target() -> bool:
 		return device_root is AutolysisQuestMachine and device_root.focus_target == self
 	if _quest_board_configured:
 		return _quest_board_registration_valid()
+	if _pneumatic_configured:
+		return device_root is AutolysisPneumaticTube and device_root.focus_target == self and device_root.focus_camera == reference_camera and device_root.focus_interaction == root_interaction
 	if _slots.is_empty():
 		return false
 	for slot: Variant in _slots:
@@ -228,7 +185,11 @@ func is_valid_target() -> bool:
 
 
 func owns_target(body: Variant) -> bool:
-	return _node_is_live(body) and is_valid_target() and (_registered_targets.has(body) or _registered_handles.has(body) or body == _tank_place or _packing_targets.has(body) or (_telephone_configured and body == _telephone_handset_body) or _quest_body_registered(body) or _quest_board_body_registered(body))
+	if not _node_is_live(body) or not is_valid_target():
+		return false
+	if _pneumatic_configured:
+		return device_root.owns_slot(body) or (_registered_handles.has(body) and body == device_root.handle and body.device_root == device_root and body.focus_target == self and device_root.is_ancestor_of(body))
+	return _registered_targets.has(body) or _registered_handles.has(body) or body == _tank_place or _packing_targets.has(body) or (_telephone_configured and body == _telephone_handset_body) or _quest_body_registered(body) or _quest_board_body_registered(body)
 
 
 func get_inner_target(body: Variant) -> Node3D:
@@ -241,10 +202,14 @@ func get_slot_for_target(body: Variant) -> AutolysisBlendSlot:
 	return _registered_targets[body] as AutolysisBlendSlot
 
 
-func get_handle_for_target(body: Variant) -> AutolysisBlendHandle:
+func get_handle_for_target(body: Variant) -> AutolysisDeviceHandle:
 	if not owns_target(body) or not _registered_handles.has(body):
 		return null
-	return _registered_handles[body] as AutolysisBlendHandle
+	return _registered_handles[body] as AutolysisDeviceHandle
+
+
+func get_pneumatic_slot_for_target(body: Variant) -> AutolysisPneumaticTubeSlot:
+	return body as AutolysisPneumaticTubeSlot if _pneumatic_configured and owns_target(body) else null
 
 
 func get_tank_place_for_target(body: Variant) -> AutolysisBlendTankPlace:
@@ -285,6 +250,22 @@ func get_packing_type_switch_for_target(body: Variant) -> AutolysisPackingTypeSw
 
 func get_packing_start_button_for_target(body: Variant) -> AutolysisPackingStartButton:
 	return _packing_start_button if owns_target(body) and body == _packing_start_button else null
+
+
+func _reset_registration(root: PhysicsBody3D, camera: Camera3D, interaction: AutolysisInteractionComponent) -> void:
+	device_root = root
+	reference_camera = camera
+	root_interaction = interaction
+	_registered_targets.clear()
+	_slots.clear()
+	_registered_handles.clear()
+	_tank_place = null
+	_has_tank_place = false
+	_clear_packing_registration()
+	_clear_telephone_registration()
+	_clear_quest_registration()
+	_clear_quest_board_registration()
+	_pneumatic_configured = false
 
 
 func _clear_packing_registration() -> void:

@@ -1494,6 +1494,85 @@ static func _rollback_quest_paper_take(context: Dictionary, visual: Variant) -> 
 		inventory._busy = false
 
 
+func can_transfer_pneumatic_tube_slot(actor: Node3D, slot: AutolysisPneumaticTubeSlot) -> bool:
+	if _busy or not _ordinary_hands_available() or not _dependencies_valid() or not _node_is_live(actor) or not actor is AutolysisPlayer or actor.inventory_controller != self:
+		return false
+	if not _node_is_live(slot) or not slot.can_transfer(actor):
+		return false
+	var held: AutolysisItemInstance = get_focused_instance()
+	var stored: AutolysisItemInstance = slot.get_stored_instance()
+	return (stored == null and slot.accepts(held)) or (held == null and slot.accepts(stored))
+
+
+func try_transfer_pneumatic_tube_slot(actor: Node3D, slot: AutolysisPneumaticTubeSlot) -> bool:
+	if not can_transfer_pneumatic_tube_slot(actor, slot):
+		return false
+	var held: AutolysisItemInstance = get_focused_instance()
+	var placing: bool = held != null
+	var instance: AutolysisItemInstance = held if placing else slot.get_stored_instance()
+	var player: AutolysisPlayer = actor as AutolysisPlayer
+	var index: int = _focused_index
+	var session: int = player.focus_controller.session_id
+	var anchor: Node3D = slot.visual_root
+	var presenter: AutolysisHeldItemPresenter = _presenter
+	var machine: AutolysisPneumaticTube = slot.get_machine()
+	_busy = true
+	var token: int = slot.begin_transfer(actor, self)
+	var prepared: Node3D
+	if token > 0 and presenter.begin_replacement(actor, self, slot, token):
+		prepared = _prepare_visual(instance)
+		if placing and is_instance_valid(prepared) and not prepared.is_queued_for_deletion():
+			prepared.hide()
+			if not _node_is_live(self) or not _node_is_live(slot) or not slot.attach_prepared_visual(actor, self, token, prepared, anchor):
+				_rollback_pneumatic_tube_transfer(self, actor, slot, presenter, token, prepared)
+				return false
+	var held_visual: Node3D = null if placing else prepared
+	var held_instance: AutolysisItemInstance = null if placing else instance
+	var staged: bool = _node_is_live(self) and _node_is_live(presenter) and _node_is_live(slot) and is_instance_valid(prepared) and not prepared.is_queued_for_deletion() and presenter.stage_replacement(actor, self, slot, token, held_visual, held_instance)
+	if not staged or not _node_is_live(self) or not _node_is_live(player) or not _node_is_live(slot) or not _node_is_live(presenter):
+		_rollback_pneumatic_tube_transfer(self, actor, slot, presenter, token, prepared)
+		return false
+	var same_selection: bool = _presenter == presenter and player.inventory_controller == self and _ordinary_hands_available() and _focused_index == index and get_focused_instance() == held
+	var same_source: bool = _node_is_live(player.focus_controller) and player.focus_controller.session_id == session and slot.get_machine() == machine
+	if not same_selection or not same_source or not slot.can_finish_transfer(actor, self, token, anchor, instance, placing) or not presenter.can_finalize_replacement(actor, self, slot, token):
+		_rollback_pneumatic_tube_transfer(self, actor, slot, presenter, token, prepared)
+		return false
+	# 两端预检后先提交资源与绑定，清理和通知均在提交之后。
+	var previous: Node3D = slot.commit_transfer(instance, placing)
+	_slots[index] = held_instance
+	presenter.finalize_replacement(actor, self, slot, token)
+	_finish_pneumatic_tube_transfer(self, actor, slot, machine, presenter, token, prepared if placing else null, previous)
+	return true
+
+
+static func _rollback_pneumatic_tube_transfer(inventory: Variant, actor: Variant, slot: Variant, presenter: Variant, token: int, prepared: Variant) -> void:
+	if is_instance_valid(presenter):
+		presenter.rollback_replacement(actor, inventory, slot, token)
+		presenter.end_replacement(actor, inventory, slot, token)
+	if is_instance_valid(prepared):
+		AutolysisPneumaticTubeSlot.dispose_visual(prepared)
+	if is_instance_valid(slot):
+		slot.end_transfer(actor, inventory, token)
+	if is_instance_valid(inventory):
+		inventory._busy = inventory._publication_depth > 0
+
+
+static func _finish_pneumatic_tube_transfer(inventory: Variant, actor: Variant, slot: Variant, machine: Variant, presenter: Variant, token: int, placed_visual: Variant, previous: Variant) -> void:
+	if _node_is_live(machine):
+		machine.refresh_indicator()
+	if _node_is_live(placed_visual):
+		placed_visual.show()
+	AutolysisPneumaticTubeSlot.dispose_visual(previous)
+	if is_instance_valid(presenter):
+		presenter.cleanup_replacement(actor, inventory, slot, token)
+	if _node_is_live(inventory):
+		inventory._publish_change()
+	if is_instance_valid(presenter):
+		presenter.end_replacement(actor, inventory, slot, token)
+	if is_instance_valid(slot):
+		slot.end_transfer(actor, inventory, token)
+
+
 func can_take_pneumatic_capsule(actor: Node3D, item: AutolysisPneumaticCapsule) -> bool:
 	return _can_query_liquid_actor(actor) and _node_is_live(item) and item.is_available_for_pickup() and _is_pneumatic_capsule_definition(item.item_definition) and can_receive_instance(item.item_instance)
 

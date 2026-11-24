@@ -154,7 +154,7 @@ func run_checks() -> void:
 	var trigger: AutolysisQuestPrintTestTrigger = world.get_node("QuestPrintTestTrigger")
 	check(trigger.machine == machine and trigger.player == player, "主场景测试入口显式绑定当前通知中心与玩家")
 	check(trigger.task_definition.task_id == "quest_test_0", "首份资源采用用户指定的独立字符串标识")
-	check(is_equal_approx(machine.print_line_seconds, 2.5), "正式主场景采用新修订的每行两秒半默认打印时长")
+	check(is_equal_approx(machine.print_line_seconds, 1.25), "正式主场景采用每个非空行一秒二五的打印时长")
 	var original_lines: PackedStringArray = trigger.task_definition.data_lines.duplicate()
 	check(original_lines.size() == 13 and original_lines[4] == "委托编号：07003141", "首份十三行全文及委托编号前导零准确")
 	var bindings: Array[InputEvent] = InputMap.action_get_events(&"quest_print_test")

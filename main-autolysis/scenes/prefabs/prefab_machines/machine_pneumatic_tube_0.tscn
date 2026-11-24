@@ -7,8 +7,13 @@
 [ext_resource type="Material" uid="uid://3as3koaxu70e" path="res://main-autolysis/assets/materials/base_color/mat_base_red_2.tres" id="6_d35jm"]
 [ext_resource type="Material" uid="uid://v2cw5dvy875j" path="res://main-autolysis/assets/materials/base_color/mat_base_red_3.tres" id="7_an8cu"]
 [ext_resource type="Material" uid="uid://bp35cd3s1kb3t" path="res://main-autolysis/assets/materials/base_color/mat_base_grey_0.tres" id="7_bdyd7"]
-[ext_resource type="PackedScene" path="res://main-autolysis/scenes/prefabs/prefab_paper/visuals/quest_paper_visual.tscn" id="7_d35jm"]
-[ext_resource type="PackedScene" path="res://main-autolysis/scenes/prefabs/prefab_machines/visuals/pneumatic_capsule_visual.tscn" id="7_eocag"]
+[ext_resource type="Script" path="res://main-autolysis/scenes/prefabs/prefab_machines/scripts/autolysis_pneumatic_tube.gd" id="8_tube"]
+[ext_resource type="Script" path="res://main-autolysis/components/interactions/autolysis_focus_target.gd" id="9_focus"]
+[ext_resource type="PackedScene" path="res://main-autolysis/components/interactions/autolysis_interaction_component.tscn" id="10_interaction"]
+[ext_resource type="Script" path="res://main-autolysis/scenes/prefabs/prefab_machines/scripts/autolysis_device_handle.gd" id="11_handle"]
+[ext_resource type="Script" path="res://main-autolysis/scenes/prefabs/prefab_machines/scripts/autolysis_pneumatic_tube_slot.gd" id="12_slot"]
+[ext_resource type="Material" uid="uid://b8qbsbchatvc5" path="res://main-autolysis/assets/materials/glow_color/mat_glow_orange_0.tres" id="13_partial"]
+[ext_resource type="Material" uid="uid://w4edlht2ib72" path="res://main-autolysis/assets/materials/glow_color/mat_glow_blue_0.tres" id="14_ready"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_eocag"]
 size = Vector3(1, 1.02, 1.05)
@@ -120,14 +125,110 @@ size = Vector3(0.39999998, 0.07, 0.08)
 [sub_resource type="BoxShape3D" id="BoxShape3D_d35jm"]
 size = Vector3(0.39999998, 0.29999998, 0.39999998)
 
-[node name="machine_pneumatic_tube_0" type="StaticBody3D" unique_id=1466490462]
+[sub_resource type="Animation" id="Animation_d35jm"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("capsule_input_slot/capsule_anim_root:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0.15, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("quest_paper_slot/quest_paper_anim_root:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
 
-[node name="collision_)pneumatic_tube_base" type="CollisionShape3D" parent="." unique_id=1372574928]
+[sub_resource type="Animation" id="Animation_an8cu"]
+resource_name = "capsule_send_off"
+length = 0.8
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("capsule_input_slot/capsule_anim_root:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.6, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.15, 0), Vector3(0, 0.25, 0), Vector3(0, 0.23, 0), Vector3(0, -0.42999998, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_b15qf"]
+resource_name = "quest_paper_put_in"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("quest_paper_slot/quest_paper_anim_root:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.29999998, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_b15qf"]
+_data = {
+&"RESET": SubResource("Animation_d35jm"),
+&"capsule_send_off": SubResource("Animation_an8cu")
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_paper"]
+_data = {
+&"quest_paper_put_in": SubResource("Animation_b15qf")
+}
+
+[node name="machine_pneumatic_tube_0" type="StaticBody3D" unique_id=1466490462 node_paths=PackedStringArray("focus_target", "focus_camera", "focus_interaction", "handle", "capsule_slot", "paper_slot", "capsule_animation_player", "paper_animation_player", "reset_animation_player", "indicator_mesh") groups=["interactable"]]
+script = ExtResource("8_tube")
+focus_target = NodePath("FocusTarget")
+focus_camera = NodePath("focus_camera")
+focus_interaction = NodePath("InteractionComponent")
+handle = NodePath("switch_handle/handle_interaction")
+capsule_slot = NodePath("capsule_input_slot")
+paper_slot = NodePath("quest_paper_slot")
+capsule_animation_player = NodePath("AnimationPlayer")
+paper_animation_player = NodePath("PaperAnimationPlayer")
+reset_animation_player = NodePath("AnimationPlayer")
+indicator_mesh = NodePath("light_submit_tip/light_mesh")
+indicator_partial_material = ExtResource("13_partial")
+indicator_ready_material = ExtResource("14_ready")
+
+[node name="FocusTarget" type="Node3D" parent="."]
+script = ExtResource("9_focus")
+
+[node name="InteractionComponent" parent="." instance=ExtResource("10_interaction")]
+is_enabled = false
+interaction_mode = 1
+
+[node name="focus_camera" type="Camera3D" parent="." unique_id=2060278483]
+transform = Transform3D(0.93605953, -0.106971495, 0.335186, 0, 0.95266145, 0.3040331, -0.35184166, -0.28459305, 0.8917479, 0.716, 0.919, 1.238)
+fov = 60.0
+metadata/_edit_lock_ = true
+
+[node name="collision_pneumatic_tube_base" type="CollisionShape3D" parent="." unique_id=1372574928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19999993, 0.50999993, 0.10499993)
-visible = false
 shape = SubResource("BoxShape3D_eocag")
 
 [node name="mesh" type="Node3D" parent="." unique_id=904951518]
+metadata/_edit_group_ = true
+metadata/_edit_lock_ = true
 
 [node name="MeshInstance3D5" type="MeshInstance3D" parent="mesh" unique_id=90449021]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.5, 0.59999996, 0.19999999)
@@ -255,8 +356,21 @@ material_override = ExtResource("5_bdyd7")
 mesh = SubResource("BoxMesh_sr4jv")
 skeleton = NodePath("../../../mesh")
 
-[node name="handle_interaction" type="StaticBody3D" parent="switch_handle" unique_id=471794817]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.120000005, 0.01999998)
+[node name="HandleTopReference" type="Marker3D" parent="switch_handle"]
+position = Vector3(0, 0.12, 0.02)
+
+[node name="handle_interaction" type="StaticBody3D" parent="switch_handle" unique_id=471794817 node_paths=PackedStringArray("device_root", "drag_interaction", "collision_shape", "top_reference")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.02)
+collision_layer = 40
+script = ExtResource("11_handle")
+device_root = NodePath("../..")
+drag_interaction = NodePath("InteractionComponent")
+collision_shape = NodePath("collision_handle_interaction")
+top_reference = NodePath("../HandleTopReference")
+mouse_to_handle_ratio = 0.001
+
+[node name="InteractionComponent" parent="switch_handle/handle_interaction" instance=ExtResource("10_interaction")]
+is_enabled = false
 
 [node name="mesh_handle" type="MeshInstance3D" parent="switch_handle/handle_interaction" unique_id=274481806]
 material_override = ExtResource("5_bdyd7")
@@ -288,32 +402,46 @@ material_override = ExtResource("7_an8cu")
 mesh = SubResource("BoxMesh_bricc")
 skeleton = NodePath("../..")
 
-[node name="quest_paper_slot" type="StaticBody3D" parent="." unique_id=1151348759]
+[node name="quest_paper_slot" type="StaticBody3D" parent="." unique_id=1151348759 node_paths=PackedStringArray("transfer_interaction", "visual_root")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.4599998, 0.34000006, 0.44499967)
+collision_layer = 40
+script = ExtResource("12_slot")
+transfer_interaction = NodePath("InteractionComponent")
+visual_root = NodePath("quest_paper_anim_root")
+item_kind = 1
+
+[node name="InteractionComponent" parent="quest_paper_slot" instance=ExtResource("10_interaction")]
+is_enabled = false
 
 [node name="quest_paper_anim_root" type="Node3D" parent="quest_paper_slot" unique_id=1503519174]
-
-[node name="QuestPaperVisual" parent="quest_paper_slot/quest_paper_anim_root" unique_id=596187536 instance=ExtResource("7_d35jm")]
+metadata/_edit_group_ = true
 
 [node name="collision_quest_paper_slot" type="CollisionShape3D" parent="quest_paper_slot" unique_id=1065813396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9802322e-08, 0.014999956, -2.9802322e-08)
 shape = SubResource("BoxShape3D_an8cu")
 debug_color = Color(0.8884806, 0.00027492284, 0.8004863, 0.41960785)
 
-[node name="capsule_input_slot" type="StaticBody3D" parent="." unique_id=1345445489]
+[node name="capsule_input_slot" type="StaticBody3D" parent="." unique_id=1345445489 node_paths=PackedStringArray("transfer_interaction", "visual_root")]
 transform = Transform3D(1, 0, 0, 0, 0.7071067, -0.7071067, 0, 0.7071067, 0.7071067, 0, 0.59999996, 0.19999999)
-metadata/_edit_group_ = true
+collision_layer = 40
+script = ExtResource("12_slot")
+transfer_interaction = NodePath("InteractionComponent")
+visual_root = NodePath("capsule_anim_root")
+
+[node name="InteractionComponent" parent="capsule_input_slot" instance=ExtResource("10_interaction")]
+is_enabled = false
 
 [node name="capsule_anim_root" type="Node3D" parent="capsule_input_slot" unique_id=1955367981]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.33999997, 0)
-
-[node name="mesh" parent="capsule_input_slot/capsule_anim_root" unique_id=1197228282 instance=ExtResource("7_eocag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+metadata/_edit_group_ = true
 
 [node name="collision_capsule_input_slot" type="CollisionShape3D" parent="capsule_input_slot" unique_id=585265680]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25000018, 1.4901161e-07)
 shape = SubResource("BoxShape3D_d35jm")
 debug_color = Color(0.90502703, 0.3056522, 0, 0.41960785)
 
-[node name="focus_camera" type="Camera3D" parent="." unique_id=2060278483]
-transform = Transform3D(0.93605953, -0.1069715, 0.33518597, 0, 0.95266145, 0.30403307, -0.35184166, -0.28459305, 0.89174783, 0.716, 0.919, 1.238)
-fov = 60.0
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=271128598]
+libraries/ = SubResource("AnimationLibrary_b15qf")
+
+[node name="PaperAnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_paper")

@@ -81,8 +81,8 @@ func _test_six_actual_choices() -> void:
 			await _wait_audio_condition(func() -> bool: return _typing_events(audio).size() >= 2, "敲击资源自然完成后未继续六选项随机轮转")
 			check(completed[0] == 1, "敲击%d只在真实音源自然完成一次之后选择下一项" % desired)
 		else:
-			var expected: float = 0.25 if desired == 4 else 0.4
-			check(not audio.typing_player.playing and float(choices[0]["seconds"]) == expected, "静音%d不请求声音并采用明确停顿时长" % desired)
+			var expected: float = 0.125 if desired == 4 else 0.2
+			check(not audio.typing_player.playing and is_equal_approx(float(choices[0]["seconds"]), expected), "静音%d不请求声音并采用明确停顿时长" % desired)
 			await _wait_audio_condition(func() -> bool: return _typing_events(audio).size() >= 2, "静音物理补间自然完成后未继续随机轮转")
 			check(completed[0] == 0, "静音停顿通过真实有限补间继续且不伪造音频完成")
 			choices = _typing_events(audio)
@@ -117,7 +117,7 @@ func _test_silence_pause() -> void:
 			await _wait_audio_condition(func() -> bool: return _typing_events(audio).size() >= 2, "静音恢复后未自然续接剩余停顿")
 			var choices: Array[Dictionary] = _typing_events(audio)
 			var measured: float = float(int(choices[1]["physics_frame"]) - int(choices[0]["physics_frame"]) - paused_frames) / FPS
-			var expected: float = 0.25 if desired == 4 else 0.4
+			var expected: float = 0.125 if desired == 4 else 0.2
 			check(absf(measured - expected) <= 2.1 / FPS, "静音恢复只完成剩余停顿且不重新开始完整时长")
 			scenarios.append({"名称": "静音真实暂停恢复", "场景树暂停": tree_pause, "选择": desired, "暂停前": before, "暂停后": after, "扣除暂停物理帧": paused_frames, "有效停顿实测秒": measured, "选择事件": choices})
 			audio.stop_all()

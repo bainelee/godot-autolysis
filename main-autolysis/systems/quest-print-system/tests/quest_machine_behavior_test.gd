@@ -260,8 +260,13 @@ func _validate_trace(name: String, data: PackedStringArray) -> void:
 	var measured: float = float(end_frame - start_frame) / FPS
 	check(absf(measured - theory) <= float(_event_count(events, &"action_started") + 2) / FPS, "理论动作时长与固定物理帧实测误差在逐阶段调度范围")
 	if name in ["首份当前配置十三行", "当前配置二十一行"]:
-		check(float(config["print_line"]) == 2.5, "本轮默认非空行横向打印时长为二点五秒")
-		check(absf(theory - (41.8 if count == 13 else 66.6)) < 0.00001, "当前配置十三或二十一行理论核算正确")
+		var expected_seconds: Dictionary = {
+			"first_descent": 0.1, "first_wait": 0.25, "first_left": 0.1, "print_line": 1.25,
+			"return_left": 0.2, "next_line": 0.1, "center_time": 0.1, "reset_time": 0.5,
+		}
+		for timing: String in expected_seconds:
+			check(is_equal_approx(float(config[timing]), float(expected_seconds[timing])), "场景打印计时 %s 符合减半配置" % timing)
+		check(absf(theory - (20.9 if count == 13 else 33.3)) < 0.00001, "当前配置十三或二十一行理论核算正确")
 	var first_event: Dictionary = events[0]
 	var last_event: Dictionary = events[events.size() - 1]
 	scenarios.append({"名称": name, "原始数据": data, "机械行": count, "非空机械行": nonempty, "普通回程": ordinary_returns, "最后机械行纵坐标": last_data_y, "打印单行配置秒": config["print_line"], "理论秒": theory, "固定物理帧实测秒": measured, "事件轨迹实际墙钟微秒": int(last_event["ticks_usec"]) - int(first_event["ticks_usec"]), "快照": snapshot})

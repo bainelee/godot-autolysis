@@ -24,7 +24,7 @@ var _next_sequence: int = 0
 var _capture_sequence: int = 0
 var _drag_sequence: int = 0
 var _drag_session: int = -1
-var _drag_target: AutolysisBlendHandle
+var _drag_target: AutolysisDeviceHandle
 var _drag_viewport_rect: Rect2
 var _drag_screen_transform: Transform2D
 var _drag_window_position: Vector2i
@@ -163,12 +163,12 @@ func is_drag_active() -> bool:
 	return _node_is_live(_drag_target) and _drag_target.is_dragging_for(_actor)
 
 
-func get_drag_target() -> AutolysisBlendHandle:
+func get_drag_target() -> AutolysisDeviceHandle:
 	return _drag_target if is_drag_active() else null
 
 
 func cancel_focus_drag() -> void:
-	var handle: AutolysisBlendHandle = _drag_target
+	var handle: AutolysisDeviceHandle = _drag_target
 	_clear_drag_binding()
 	_pending_clicks.clear()
 	_drag_events.clear()
@@ -278,7 +278,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	# 按钮状态仅作有序队列处理后的兜底，保留同帧按下、到最低、松开。
 	if is_drag_active() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		var handle: AutolysisBlendHandle = _drag_target
+		var handle: AutolysisDeviceHandle = _drag_target
 		_clear_drag_binding()
 		handle.release_drag(_actor)
 	if _drag_context_valid():
@@ -307,7 +307,7 @@ func _drain_drag_events() -> void:
 		if entry["sequence"] != _drag_sequence or not _drag_context_valid():
 			continue
 		if entry["kind"] == &"release":
-			var handle: AutolysisBlendHandle = _drag_target
+			var handle: AutolysisDeviceHandle = _drag_target
 			_clear_drag_binding()
 			handle.release_drag(_actor)
 		elif entry["kind"] == &"motion":
@@ -339,7 +339,7 @@ func _dispatch_focus_click(click: Dictionary) -> void:
 			components.append(child)
 	if components.size() != 1:
 		return
-	var handle: AutolysisBlendHandle = descriptor.get_handle_for_target(target)
+	var handle: AutolysisDeviceHandle = descriptor.get_handle_for_target(target)
 	if handle != null and not click["left_mouse"]:
 		return
 	components[0].try_interact(_actor)

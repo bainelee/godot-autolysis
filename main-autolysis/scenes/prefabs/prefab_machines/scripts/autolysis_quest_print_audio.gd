@@ -2,8 +2,7 @@ class_name AutolysisQuestPrintAudio
 extends Node3D
 ## 只拥有打印声音表现；声音失效不会改变机械完成、纸张来源或取纸许可。
 
-const SILENCE_SECONDS: Array[float] = [0.25, 0.4]
-
+@export var typing_silence_seconds: Vector2 = Vector2(0.25, 0.4)
 @export var typing_player: AudioStreamPlayer3D
 @export var ding_player: AudioStreamPlayer3D
 @export var head_return_player: AudioStreamPlayer3D
@@ -123,7 +122,7 @@ func _choose_typing_step(generation: int) -> void:
 		player.play()
 		player.stream_paused = _paused
 	else:
-		_gap_seconds = SILENCE_SECONDS[_choice - 4]
+		_gap_seconds = typing_silence_seconds[_choice - 4]
 		_gap = create_tween()
 		_gap.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 		_gap.set_pause_mode(Tween.TWEEN_PAUSE_BOUND)

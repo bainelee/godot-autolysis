@@ -16,7 +16,7 @@ var _handset_source: Node3D
 var _handset_session: int = 0
 var _replacement_actor: Node3D
 var _replacement_inventory: AutolysisInventoryController
-var _replacement_source: AutolysisQuestBoardSlot
+var _replacement_source: Node3D
 var _replacement_token: int = 0
 var _replacement_previous_display: Node3D
 var _replacement_previous_instance: AutolysisItemInstance
@@ -293,10 +293,10 @@ func apply_handset_pose(source: Node3D, display: Node3D, session: int, position_
 
 
 ## 本次显示替换与指定槽令牌共同归属同一库存及玩家。
-func begin_replacement(actor: Node3D, inventory: AutolysisInventoryController, source: AutolysisQuestBoardSlot, token: int) -> bool:
+func begin_replacement(actor: Node3D, inventory: AutolysisInventoryController, source: Node3D, token: int) -> bool:
 	if _replacement_token != 0 or _handset_session != 0 or not _replacement_node_is_live(self) or not _replacement_node_is_live(actor) or not _replacement_node_is_live(inventory) or not _replacement_node_is_live(source):
 		return false
-	if not source.is_transfer_current(actor, inventory, token):
+	if (not source is AutolysisQuestBoardSlot and not source is AutolysisPneumaticTubeSlot) or not source.is_transfer_current(actor, inventory, token):
 		return false
 	_replacement_actor = actor
 	_replacement_inventory = inventory
@@ -311,7 +311,7 @@ func begin_replacement(actor: Node3D, inventory: AutolysisInventoryController, s
 	return true
 
 
-func stage_replacement(actor: Node3D, inventory: AutolysisInventoryController, source: AutolysisQuestBoardSlot, token: int, visual: Node3D, instance: AutolysisItemInstance) -> bool:
+func stage_replacement(actor: Node3D, inventory: AutolysisInventoryController, source: Node3D, token: int, visual: Node3D, instance: AutolysisItemInstance) -> bool:
 	if not _replacement_is_current(actor, inventory, source, token) or _replacement_staged or _replacement_committed or not _replacement_node_is_live(source) or not source.is_transfer_current(actor, inventory, token):
 		return false
 	if _display != _replacement_previous_display or _instance != _replacement_previous_instance:
@@ -319,7 +319,7 @@ func stage_replacement(actor: Node3D, inventory: AutolysisInventoryController, s
 	if instance == null:
 		if visual != null:
 			return false
-	elif not is_instance_valid(instance) or not instance.is_valid_instance() or not instance.is_quest_paper() or not is_instance_valid(visual) or visual.is_queued_for_deletion() or visual.get_parent() != null or QUEST_PAPER_VISUAL.get_instance(visual) != instance:
+	elif not is_instance_valid(instance) or not instance.is_valid_instance() or not is_instance_valid(visual) or visual.is_queued_for_deletion() or visual.get_parent() != null or not _matches_replacement_visual(source, visual, instance):
 		return false
 	_replacement_candidate = visual
 	_replacement_instance = instance
@@ -364,8 +364,10 @@ func can_finalize_replacement(actor: Variant, inventory: Variant, source: Varian
 		return false
 	if _replacement_instance == null:
 		return _display == null
-	if not _replacement_material_valid or not _replacement_node_is_live(_display) or _display.get_parent() != self or QUEST_PAPER_VISUAL.get_instance(_display) != _replacement_instance:
+	if not _replacement_material_valid or not _replacement_node_is_live(_display) or _display.get_parent() != self or not _matches_replacement_visual(source, _display, _replacement_instance):
 		return false
+	if _replacement_instance.is_pneumatic_capsule():
+		return true
 	var front: MeshInstance3D = QUEST_PAPER_VISUAL.get_front(_display)
 	return front != null and front.mesh != null and QUEST_PAPER_VISUAL.get_viewport(_display) != null and (_replacement_instance.quest_paper_contents == null or QUEST_PAPER_VISUAL.get_view(_display) != null)
 
@@ -440,9 +442,15 @@ func _refresh_replacement_instance() -> void:
 	_replacement_material_valid = false
 	if _replacement_instance == null or not _replacement_node_is_live(_replacement_candidate):
 		return
-	var applied: bool = QUEST_PAPER_VISUAL.apply_instance(_replacement_candidate, _replacement_instance)
+	var applied: bool = AutolysisPneumaticCapsuleVisual.apply_instance(_replacement_candidate, _replacement_instance) if _replacement_instance.is_pneumatic_capsule() else QUEST_PAPER_VISUAL.apply_instance(_replacement_candidate, _replacement_instance)
 	if is_instance_valid(self):
 		_replacement_material_valid = applied
+
+
+func _matches_replacement_visual(source: Node3D, visual: Node3D, instance: AutolysisItemInstance) -> bool:
+	if instance.is_quest_paper():
+		return QUEST_PAPER_VISUAL.get_instance(visual) == instance
+	return source is AutolysisPneumaticTubeSlot and instance.is_pneumatic_capsule() and AutolysisPneumaticCapsuleVisual.can_apply(visual)
 
 
 func _disconnect_replacement_instance() -> void:
