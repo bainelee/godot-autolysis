@@ -43,6 +43,7 @@
 [ext_resource type="Resource" path="res://main-autolysis/systems/dialogue-system/chat_0.tres" id="101_dialogue"]
 [ext_resource type="Script" uid="uid://cv8l3mq4735tv" path="res://main-autolysis/player/components/autolysis_quest_print_test_trigger.gd" id="102_quest_trigger"]
 [ext_resource type="Resource" path="res://main-autolysis/systems/quest-print-system/quests/quest_test_0.tres" id="103_quest_test"]
+[ext_resource type="PackedScene" path="res://main-autolysis/ui/autolysis_quest_settlement_debug.tscn" id="104_quest_settlement_debug"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4jecm"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -300,6 +301,8 @@ script = ExtResource("102_quest_trigger")
 machine = NodePath("../interaction_prefabs/machines/quest_machine_0")
 player = NodePath("../autolysis_player")
 task_definition = ExtResource("103_quest_test")
+
+[node name="QuestSettlementDebug" parent="." unique_id=1132912975 instance=ExtResource("104_quest_settlement_debug")]
 
 [node name="world" type="Node3D" parent="." unique_id=1128936372]
 

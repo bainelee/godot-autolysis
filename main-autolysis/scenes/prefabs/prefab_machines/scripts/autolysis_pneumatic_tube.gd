@@ -36,10 +36,14 @@ var _cooldown_started_frame: int = -1
 var _indicator_original_material: Material
 var _indicator_dim_material: StandardMaterial3D
 var _blink_phase: float = 0.0
+var _quest_settlement: AutolysisQuestSettlement
 
 
 func _ready() -> void:
 	set_process(false)
+	var runtime_session: Node = get_node_or_null("/root/AutolysisRuntimeSession")
+	if runtime_session != null:
+		_quest_settlement = runtime_session.get("quest_settlement") as AutolysisQuestSettlement
 	if _live(indicator_mesh):
 		_indicator_original_material = indicator_mesh.material_override
 	if indicator_ready_material is StandardMaterial3D:
@@ -137,18 +141,32 @@ func _can_send_from_handle(actor: Node3D) -> bool:
 		return false
 	if not _slot_is_loaded(capsule_slot) or not _slot_is_loaded(paper_slot) or not capsule_slot.has_visual_root() or not paper_slot.has_visual_root():
 		return false
-	return _send_animations_configured() and _can_start(_capsule_player) and _can_start(_paper_player)
+	if not _send_animations_configured() or not _can_start(_capsule_player) or not _can_start(_paper_player):
+		return false
+	return _quest_settlement != null and _quest_settlement.can_submit(paper_slot.get_stored_instance())
 
 
 func _on_handle_completed(actor: Node3D) -> void:
 	if not _can_send_from_handle(actor):
 		return
-	# 先锁定并同时移除两件库存来源。模型仍由发送动画驱动。
+	var submitted_capsule_slot: AutolysisPneumaticTubeSlot = capsule_slot
+	var submitted_paper_slot: AutolysisPneumaticTubeSlot = paper_slot
+	var capsule: AutolysisItemInstance = submitted_capsule_slot.get_stored_instance()
+	var paper: AutolysisItemInstance = submitted_paper_slot.get_stored_instance()
+	var result: Dictionary = _quest_settlement.prepare_result(capsule, paper)
+	if result.is_empty() or not _can_send_from_handle(actor):
+		return
+	if capsule_slot != submitted_capsule_slot or paper_slot != submitted_paper_slot:
+		return
+	if capsule_slot.get_stored_instance() != capsule or paper_slot.get_stored_instance() != paper:
+		return
+	# 在同一段同步操作中锁定设备、成对清槽并写入结果。
 	_phase = SendPhase.SENDING
-	_sending_capsule_slot = capsule_slot
-	_sending_paper_slot = paper_slot
+	_sending_capsule_slot = submitted_capsule_slot
+	_sending_paper_slot = submitted_paper_slot
 	_sending_capsule_slot.commit_send()
 	_sending_paper_slot.commit_send()
+	_quest_settlement.commit_prepared_result(result)
 	_capsule_finished = false
 	_paper_finished = false
 	_blink_phase = 0.0

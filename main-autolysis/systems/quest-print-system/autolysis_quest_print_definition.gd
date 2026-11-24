@@ -5,6 +5,7 @@ extends Resource
 @export var task_id: String = ""
 @export var data_lines: PackedStringArray = []
 @export var group_gap_before_lines: PackedInt32Array = []
+@export var submission_requirement: AutolysisQuestSubmissionRequirement
 
 
 static func split_data_lines(text: String) -> PackedStringArray:
