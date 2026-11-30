@@ -44,6 +44,13 @@
 [ext_resource type="Script" uid="uid://cv8l3mq4735tv" path="res://main-autolysis/player/components/autolysis_quest_print_test_trigger.gd" id="102_quest_trigger"]
 [ext_resource type="Resource" path="res://main-autolysis/systems/quest-print-system/quests/quest_test_0.tres" id="103_quest_test"]
 [ext_resource type="PackedScene" path="res://main-autolysis/ui/autolysis_quest_settlement_debug.tscn" id="104_quest_settlement_debug"]
+[ext_resource type="Resource" path="res://main-autolysis/systems/quest-print-system/quests/quest_caffeine_injection_double.tres" id="105_quest_caffeine_double"]
+[ext_resource type="Resource" path="res://main-autolysis/systems/quest-print-system/quests/quest_opium_tincture.tres" id="106_quest_opium_tincture"]
+[ext_resource type="Resource" path="res://main-autolysis/systems/quest-print-system/quests/quest_morpheus_injection.tres" id="107_quest_morpheus_injection"]
+[ext_resource type="PackedScene" path="res://main-autolysis/scenes/prefabs/prefab_raw_materials/rm_ee_morpheus_group_0.tscn" id="108_rm_ee_morpheus"]
+[ext_resource type="PackedScene" path="res://main-autolysis/scenes/prefabs/prefab_raw_materials/rm_ethanol_group_0.tscn" id="109_rm_ethanol"]
+[ext_resource type="PackedScene" path="res://main-autolysis/scenes/prefabs/prefab_raw_materials/rm_distilled_water_group_0.tscn" id="110_rm_distilled_water"]
+[ext_resource type="PackedScene" path="res://main-autolysis/scenes/prefabs/prefab_raw_materials/rm_phenol_group_0.tscn" id="111_rm_phenol"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4jecm"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -301,6 +308,27 @@ script = ExtResource("102_quest_trigger")
 machine = NodePath("../interaction_prefabs/machines/quest_machine_0")
 player = NodePath("../autolysis_player")
 task_definition = ExtResource("103_quest_test")
+
+[node name="QuestPrintTestTriggerCaffeineDouble" type="Node" parent="." node_paths=PackedStringArray("machine", "player")]
+script = ExtResource("102_quest_trigger")
+machine = NodePath("../interaction_prefabs/machines/quest_machine_0")
+player = NodePath("../autolysis_player")
+task_definition = ExtResource("105_quest_caffeine_double")
+test_action = &"quest_print_test_caffeine_double"
+
+[node name="QuestPrintTestTriggerOpiumTincture" type="Node" parent="." node_paths=PackedStringArray("machine", "player")]
+script = ExtResource("102_quest_trigger")
+machine = NodePath("../interaction_prefabs/machines/quest_machine_0")
+player = NodePath("../autolysis_player")
+task_definition = ExtResource("106_quest_opium_tincture")
+test_action = &"quest_print_test_opium_tincture"
+
+[node name="QuestPrintTestTriggerMorpheusInjection" type="Node" parent="." node_paths=PackedStringArray("machine", "player")]
+script = ExtResource("102_quest_trigger")
+machine = NodePath("../interaction_prefabs/machines/quest_machine_0")
+player = NodePath("../autolysis_player")
+task_definition = ExtResource("107_quest_morpheus_injection")
+test_action = &"quest_print_test_morpheus_injection"
 
 [node name="QuestSettlementDebug" parent="." unique_id=1132912975 instance=ExtResource("104_quest_settlement_debug")]
 
@@ -1318,6 +1346,18 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.5
 
 [node name="rm_caffeine_group_1" parent="interaction_prefabs/item_groups" unique_id=238425409 instance=ExtResource("39_6qagm")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.1950006, 1.7199998, 11.795001)
+
+[node name="rm_ee_morpheus_group_0" parent="interaction_prefabs/item_groups" instance=ExtResource("108_rm_ee_morpheus")]
+position = Vector3(4.075, -2.1000002, -9.65)
+
+[node name="rm_ethanol_group_0" parent="interaction_prefabs/item_groups" instance=ExtResource("109_rm_ethanol")]
+position = Vector3(4.425, -2.1000002, -9.65)
+
+[node name="rm_distilled_water_group_0" parent="interaction_prefabs/item_groups" instance=ExtResource("110_rm_distilled_water")]
+position = Vector3(4.775, -2.1000002, -9.65)
+
+[node name="rm_phenol_group_0" parent="interaction_prefabs/item_groups" instance=ExtResource("111_rm_phenol")]
+position = Vector3(5.125, -2.1000002, -9.65)
 
 [node name="machines" type="Node3D" parent="interaction_prefabs" unique_id=1444861931]
 

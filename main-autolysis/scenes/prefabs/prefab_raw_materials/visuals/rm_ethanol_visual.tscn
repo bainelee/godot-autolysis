@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://main-autolysis/assets/materials/base_color/mat_base_grey_2.tres" id="1_bottle"]
+[ext_resource type="Material" path="res://main-autolysis/assets/materials/base_color/mat_base_grey_4.tres" id="2_cap"]
+[ext_resource type="Material" path="res://main-autolysis/assets/materials/base_color/mat_base_white_1.tres" id="3_label"]
+[ext_resource type="Material" path="res://main-autolysis/assets/materials/base_color/mat_base_orange_0.tres" id="4_accent"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_body"]
+size = Vector3(0.088, 0.12, 0.064)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_shoulder"]
+top_radius = 0.032527
+bottom_radius = 0.0622254
+height = 0.024
+radial_segments = 4
+rings = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_neck"]
+size = Vector3(0.046, 0.012, 0.03345)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cap"]
+size = Vector3(0.05, 0.02, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_label"]
+size = Vector3(0.072, 0.043, 0.066)
+
+[sub_resource type="BoxMesh" id="BoxMesh_label_stripe"]
+size = Vector3(0.072, 0.015, 0.066)
+
+[node name="mesh" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06, 0)
+material_override = ExtResource("1_bottle")
+mesh = SubResource("BoxMesh_body")
+
+[node name="ShoulderProfile" type="Node3D" parent="."]
+position = Vector3(0, 0.132, 0)
+scale = Vector3(1, 1, 0.7272727)
+
+[node name="Shoulder" type="MeshInstance3D" parent="ShoulderProfile"]
+rotation = Vector3(0, 0.7853982, 0)
+material_override = ExtResource("1_bottle")
+mesh = SubResource("CylinderMesh_shoulder")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.15, 0)
+material_override = ExtResource("1_bottle")
+mesh = SubResource("BoxMesh_neck")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.166, 0)
+material_override = ExtResource("2_cap")
+mesh = SubResource("BoxMesh_cap")
+
+[node name="Label" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.072, 0)
+material_override = ExtResource("3_label")
+mesh = SubResource("BoxMesh_label")
+
+[node name="LabelStripe" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.043, 0)
+material_override = ExtResource("4_accent")
+mesh = SubResource("BoxMesh_label_stripe")

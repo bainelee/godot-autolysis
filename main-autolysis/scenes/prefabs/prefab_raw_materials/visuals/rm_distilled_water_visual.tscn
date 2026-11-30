@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://main-autolysis/assets/materials/base_color/mat_base_white_0.tres" id="1_bottle"]
+[ext_resource type="Material" path="res://main-autolysis/assets/materials/base_color/mat_base_blue_1.tres" id="2_label"]
+[ext_resource type="Material" path="res://main-autolysis/assets/materials/base_color/mat_base_blue_3.tres" id="3_cap"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_foot"]
+top_radius = 0.044
+bottom_radius = 0.04
+height = 0.014
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_body"]
+top_radius = 0.044
+bottom_radius = 0.044
+height = 0.105
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_shoulder"]
+top_radius = 0.024
+bottom_radius = 0.044
+height = 0.032
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_neck"]
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.01
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cap"]
+top_radius = 0.027
+bottom_radius = 0.028
+height = 0.018
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_label"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.044
+radial_segments = 12
+rings = 0
+
+[node name="mesh" type="Node3D"]
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.007, 0)
+material_override = ExtResource("1_bottle")
+mesh = SubResource("CylinderMesh_foot")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.0665, 0)
+material_override = ExtResource("1_bottle")
+mesh = SubResource("CylinderMesh_body")
+
+[node name="Shoulder" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.135, 0)
+material_override = ExtResource("1_bottle")
+mesh = SubResource("CylinderMesh_shoulder")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.156, 0)
+material_override = ExtResource("1_bottle")
+mesh = SubResource("CylinderMesh_neck")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.17, 0)
+material_override = ExtResource("3_cap")
+mesh = SubResource("CylinderMesh_cap")
+
+[node name="Label" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.07, 0)
+material_override = ExtResource("2_label")
+mesh = SubResource("CylinderMesh_label")

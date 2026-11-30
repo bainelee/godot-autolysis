@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://main-autolysis/assets/materials/base_color/mat_base_grey_4.tres" id="1_tray"]
+[ext_resource type="PackedScene" path="res://main-autolysis/scenes/prefabs/prefab_raw_materials/visuals/rm_phenol_visual.tscn" id="2_visual"]
+[ext_resource type="Script" path="res://main-autolysis/systems/item-system/autolysis_raw_material_group.gd" id="3_group"]
+[ext_resource type="Resource" path="res://main-autolysis/systems/item-system/items/phenol.tres" id="4_item"]
+[ext_resource type="PackedScene" path="res://main-autolysis/components/interactions/autolysis_interaction_component.tscn" id="5_interaction"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_group"]
+size = Vector3(0.3, 0.196, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tray"]
+material = ExtResource("1_tray")
+size = Vector3(0.3, 0.02, 0.3)
+
+[node name="rm_phenol_group_0" type="StaticBody3D" groups=["interactable"]]
+script = ExtResource("3_group")
+item_definition = ExtResource("4_item")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.098, 0)
+shape = SubResource("BoxShape3D_group")
+
+[node name="meshes" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+mesh = SubResource("BoxMesh_tray")
+
+[node name="rm_phenol_0" parent="meshes" instance=ExtResource("2_visual")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.01, 0.07)
+
+[node name="rm_phenol_1" parent="meshes" instance=ExtResource("2_visual")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.01, -0.07)
+
+[node name="rm_phenol_2" parent="meshes" instance=ExtResource("2_visual")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.01, 0.07)
+
+[node name="rm_phenol_3" parent="meshes" instance=ExtResource("2_visual")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.01, -0.07)
+
+[node name="InteractionComponent" parent="." instance=ExtResource("5_interaction")]

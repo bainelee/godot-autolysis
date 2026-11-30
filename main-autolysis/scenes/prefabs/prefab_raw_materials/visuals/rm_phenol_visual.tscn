@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://main-autolysis/assets/materials/base_color/mat_base_red_3.tres" id="1_cap"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bottle"]
+albedo_color = Color(0.59, 0.24, 0.057, 1)
+roughness = 0.33
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_label"]
+albedo_color = Color(0.84, 0.78, 0.6, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="BoxMesh_bottle"]
+material = SubResource("StandardMaterial3D_bottle")
+size = Vector3(0.096, 0.126, 0.074)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shoulder"]
+material = SubResource("StandardMaterial3D_bottle")
+size = Vector3(0.074, 0.012, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_label"]
+material = SubResource("StandardMaterial3D_label")
+size = Vector3(0.098, 0.04, 0.076)
+
+[sub_resource type="BoxMesh" id="BoxMesh_label_stripe"]
+material = ExtResource("1_cap")
+size = Vector3(0.099, 0.005, 0.077)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_neck"]
+material = SubResource("StandardMaterial3D_bottle")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.012
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cap"]
+material = ExtResource("1_cap")
+top_radius = 0.03
+bottom_radius = 0.031
+height = 0.026
+radial_segments = 8
+rings = 0
+
+[node name="mesh" type="Node3D"]
+
+[node name="Bottle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.063, 0)
+mesh = SubResource("BoxMesh_bottle")
+
+[node name="Shoulder" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.132, 0)
+mesh = SubResource("BoxMesh_shoulder")
+
+[node name="Label" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0)
+mesh = SubResource("BoxMesh_label")
+
+[node name="LabelStripe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.076, 0)
+mesh = SubResource("BoxMesh_label_stripe")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.144, 0)
+mesh = SubResource("CylinderMesh_neck")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.163, 0)
+mesh = SubResource("CylinderMesh_cap")

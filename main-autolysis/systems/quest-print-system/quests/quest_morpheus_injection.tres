@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AutolysisQuestPrintDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://c2xnki26o2eyu" path="res://main-autolysis/systems/quest-print-system/autolysis_quest_print_definition.gd" id="1_definition"]
+[ext_resource type="Script" uid="uid://csylj01a2jyxx" path="res://main-autolysis/systems/quest-settlement-system/autolysis_quest_submission_requirement.gd" id="2_requirement"]
+
+[sub_resource type="Resource" id="Resource_submission_requirement"]
+script = ExtResource("2_requirement")
+raw_material_ids = Array[String](["ee_morpheus", "distilled_water", "phenol"])
+wave_coordinates = Array[int]([0, 0, 0, 0, 0])
+packing_type = 0
+
+[resource]
+script = ExtResource("1_definition")
+task_id = "quest_morpheus_injection"
+data_lines = PackedStringArray("日期：1944年9月12日", "接收方：海尔塔14号地下研究所", "委托方：赫铎伦北部战地医疗指挥中心", "接收人：马蒂亚斯·韦尔克兰特", "委托编号：07003144", "委托类型：补充委托", "要求：", "摩尔普斯针剂", "委托方简报：", "醚萃摩尔普斯、蒸馏水和苯酚各用一份。", "相位与波形保留默认值，最终封装为针剂。", "请通过气动传输管道提交药物。", "提交时请随附本委托单。")
+group_gap_before_lines = PackedInt32Array(6, 8)
+submission_requirement = SubResource("Resource_submission_requirement")

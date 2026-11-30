@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main-autolysis/systems/item-system/autolysis_raw_material.gd" id="1_raw_material"]
+[ext_resource type="Resource" path="res://main-autolysis/systems/item-system/items/ethanol.tres" id="2_item"]
+[ext_resource type="PackedScene" path="res://main-autolysis/scenes/prefabs/prefab_raw_materials/visuals/rm_ethanol_visual.tscn" id="3_visual"]
+[ext_resource type="PackedScene" path="res://main-autolysis/components/interactions/autolysis_interaction_component.tscn" id="4_interaction"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bottle"]
+size = Vector3(0.088, 0.176, 0.066)
+
+[node name="rm_ethanol_0" type="StaticBody3D" groups=["interactable"]]
+script = ExtResource("1_raw_material")
+item_definition = ExtResource("2_item")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.088, 0)
+shape = SubResource("BoxShape3D_bottle")
+
+[node name="mesh" parent="." instance=ExtResource("3_visual")]
+
+[node name="InteractionComponent" parent="." instance=ExtResource("4_interaction")]

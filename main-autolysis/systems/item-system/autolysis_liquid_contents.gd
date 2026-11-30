@@ -6,6 +6,10 @@ const MAX_RAW_MATERIALS: int = 4
 const RAW_MATERIAL_PATHS: Dictionary[String, String] = {
 	"caffeine": "res://main-autolysis/systems/item-system/items/caffeine.tres",
 	"sodium_benzoate": "res://main-autolysis/systems/item-system/items/sodium_benzoate.tres",
+	"ee_morpheus": "res://main-autolysis/systems/item-system/items/ee_morpheus.tres",
+	"ethanol": "res://main-autolysis/systems/item-system/items/ethanol.tres",
+	"distilled_water": "res://main-autolysis/systems/item-system/items/distilled_water.tres",
+	"phenol": "res://main-autolysis/systems/item-system/items/phenol.tres",
 }
 
 var _raw_material_ids: Array[String] = []
